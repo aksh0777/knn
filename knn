@@ -1,0 +1,152 @@
+
+Untitled8.ipynb
+Untitled8.ipynb_
+Double-click (or enter) to edit
+
+🧠 K-Nearest Neighbors (KNN) Classification
+Customer Purchase Prediction — Complete Colab Notebook
+This notebook demonstrates:
+
+Loading a dataset
+Preprocessing (Gender encoding)
+Train-test split
+Feature scaling (VERY important for KNN)
+Training KNN
+Making predictions
+Evaluating using Accuracy, Classification Report, Confusion Matrix
+Understanding why feature scaling is required
+Interpreting confusion matrix
+🔎 What is KNN?
+KNN is a distance-based supervised ML algorithm.
+To classify a point, it looks at its K nearest neighbors and predicts the majority class.
+
+🎯 Why KNN Needs Feature Scaling?
+KNN uses Euclidean distance:
+
+[ d = \sqrt{(x_1 - x_2)^2 + (y_1-y_2)^2} ]
+
+If features are not scaled:
+
+Salary (20,000–200,000)
+Age (18–60)
+Salary will dominate the distance → model becomes biased.
+
+✔ Solution → StandardScaler
+Makes all features contribute equally.
+
+📊 Confusion Matrix Interpretation
+Actual \ Predicted	0	1
+0 (Not Purchased)	TN	FP
+1 (Purchased)	FN	TP
+TP → Correctly predicted purchase
+TN → Correctly predicted no purchase
+FP → Model predicted purchase but customer didn’t buy
+FN → Model predicted no purchase but customer actually bought
+✅ Final One-Line Summary
+KNN predicts a class by finding nearby data points using distance — and needs feature scaling for fair results.
+
+
+[ ]
+# STEP 1 — Create the dataset manually
+%%bash
+cat > customer_purchase.csv <<'CSV'
+Age,EstimatedSalary,Gender,Purchased
+22,15000,Male,0
+25,29000,Female,0
+35,55000,Male,1
+45,65000,Female,1
+23,48000,Female,0
+30,60000,Male,1
+40,52000,Female,1
+28,35000,Male,0
+50,80000,Female,1
+33,42000,Male,0
+38,72000,Female,1
+27,31000,Male,0
+48,90000,Male,1
+31,47000,Female,0
+CSV
+echo "Dataset created: customer_purchase.csv"
+Dataset created: customer_purchase.csv
+
+[ ]
+
+Start coding or generate with AI.
+
+[ ]
+# STEP 2 — Import libraries
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+
+# STEP 3 — Load dataset
+df = pd.read_csv("customer_purchase.csv")
+print("Loaded dataset:")
+display(df)
+
+
+# STEP 4 — Convert Gender column to numeric
+df['Gender'] = df['Gender'].map({'Male': 0, 'Female': 1})
+
+# STEP 5 — Features and Target
+X = df[['Age', 'EstimatedSalary', 'Gender']]
+y = df['Purchased']
+
+print("\nFeatures (X):")
+display(X.head())
+
+print("\nTarget (y):")
+display(y.head())
+
+
+# STEP 6 — Train-test split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42
+)
+
+
+# STEP 7 — Feature scaling
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+
+# STEP 8 — Train KNN model
+model = KNeighborsClassifier(n_neighbors=5)
+model.fit(X_train, y_train)
+
+print("\nKNN Model Trained Successfully!")
+
+
+# STEP 9 — Predictions
+y_pred = model.predict(X_test)
+print("\nPredictions:", y_pred)
+
+
+# STEP 10 — Evaluation
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# Confusion Matrix
+cm = confusion_matrix(y_test, y_pred)
+
+plt.figure(figsize=(6,4))
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')
+plt.title("Confusion Matrix")
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.show()
+
+
+[ ]
+
+Start coding or generate with AI.
+Colab paid products - Cancel contracts here
